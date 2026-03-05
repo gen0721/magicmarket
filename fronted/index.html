@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Market TWA</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <style>
+        :root {
+            --primary: #00ff41; /* Cyber Green */
+            --bg: #0a0a0a;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0; font-family: 'Inter', sans-serif;
+            background: var(--bg); color: white;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Динамический Неон для Дня */
+        .day-mode {
+            --bg: #000428;
+            --primary: #00f2fe;
+            background: linear-gradient(to bottom, #000428, #004e92);
+        }
+
+        .header {
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .search-bar {
+            width: 90%; margin: 10px auto;
+            background: var(--glass);
+            border: none; border-radius: 12px;
+            padding: 12px; color: white;
+        }
+
+        .card {
+            background: var(--glass);
+            margin: 15px; padding: 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transform: translateY(0);
+            transition: 0.3s;
+        }
+
+        .card:active { transform: scale(0.95); }
+
+        .price { color: var(--primary); font-weight: bold; font-size: 1.2em; }
+        
+        .tab-bar {
+            position: fixed; bottom: 0; width: 100%;
+            display: flex; justify-content: space-around;
+            background: rgba(0,0,0,0.8); padding: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="header">
+            <h2 id="title">MAGIC MARKET</h2>
+            <input type="text" class="search-bar" placeholder="🔍 Поиск игр, аккаунтов...">
+        </div>
+
+        <div id="catalog">
+            </div>
+
+        <div class="tab-bar">
+            <span>🏠</span><span>📦</span><span>💬</span><span>👤</span>
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Смена темы по времени
+        function applyTheme() {
+            const hour = new Date().getHours();
+            const body = document.body;
+            const title = document.getElementById('title');
+            
+            if (hour >= 6 && hour < 18) {
+                body.classList.add('day-mode');
+                title.innerText = "CYBERPUNK DAY ⚡";
+            } else {
+                body.classList.remove('day-mode');
+                title.innerText = "DARK NIGHT 🌑";
+            }
+        }
+
+        // Рендер карточек
+        const products = [
+            { name: "Dota 2 Arcana", price: "45.00", currency: "€", img: "dota2" },
+            { name: "CS2 Knife", price: "120.00", currency: "$", img: "csgo2" }
+        ];
+
+        const catalog = document.getElementById('catalog');
+        products.forEach(p => {
+            catalog.innerHTML += `
+                <div class="card">
+                    <img src="https://via.placeholder.com/50?text=${p.img}" style="border-radius: 10px">
+                    <h3>${p.name}</h3>
+                    <div class="price">${p.price} ${p.currency}</div>
+                    <button onclick="buy()" style="background: var(--primary); border:none; padding: 8px 15px; border-radius: 8px; margin-top:10px;">Купить</button>
+                </div>
+            `;
+        });
+
+        setInterval(applyTheme, 1000);
+        applyTheme();
+    </script>
+</body>
+</html>
+
